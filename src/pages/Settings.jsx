@@ -4,6 +4,7 @@ import { supabase } from "../supabaseClient.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { listRows } from "../lib/data.js";
 import { useToast } from "../components/Toast.jsx";
+import { useConfirm } from "../components/Confirm.jsx";
 import "../styles/pages.css";
 
 const tables = ["profiles","clients","projects","transactions","tasks","goals","portfolio_entries","notes","birthdays","notifications"];
@@ -12,6 +13,7 @@ const currencies = [["NGN","â‚¦ Nigerian Naira"],["USD","$ US Dollar"],["GBP","Â
 export default function Settings() {
   const { user, profile, setProfile, signOut, updateProfile, uploadAvatar } = useAuth();
   const toast = useToast();
+  const confirm = useConfirm();
   const [form, setForm] = useState({});
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState("");
@@ -98,8 +100,14 @@ export default function Settings() {
   }
 
   async function deleteAccount() {
-    const confirmed = window.prompt("Type DELETE to permanently delete your account and workspace data.");
-    if (confirmed !== "DELETE") return;
+    const ok = await confirm({
+      title: "Delete your account?",
+      message: "This permanently deletes your account and workspace data.",
+      confirmLabel: "Delete account",
+      danger: true,
+      requireText: "DELETE",
+    });
+    if (!ok) return;
     setBusy("delete");
     try {
       const { error } = await supabase.functions.invoke("delete-account", { method: "POST" });

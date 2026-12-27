@@ -11,6 +11,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { supabase } from "../supabaseClient.js";
 import Modal from "../components/Modal.jsx";
 import { useToast } from "../components/Toast.jsx";
+import { useConfirm } from "../components/Confirm.jsx";
 import "../styles/pages.css";
 
 const emptyPlan = {
@@ -31,6 +32,7 @@ const emptyGoal = {
 export default function PlansPage() {
   const { user } = useAuth();
   const toast = useToast();
+  const confirm = useConfirm();
   const [plans, setPlans] = useState([]);
   const [goals, setGoals] = useState([]);
   const [selected, setSelected] = useState(null);
@@ -122,7 +124,13 @@ export default function PlansPage() {
   }
 
   async function remove(table, id, label) {
-    if (!window.confirm(`Delete this ${label}? This cannot be undone.`)) return;
+    const ok = await confirm({
+      title: `Delete this ${label}?`,
+      message: "This cannot be undone.",
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
     const { error } = await supabase.from(table).delete().eq("id", id);
     if (error) return toast.error(error.message);
     if (table === "plans") setSelected(null);

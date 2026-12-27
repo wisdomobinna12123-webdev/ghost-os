@@ -24,6 +24,7 @@ import {
 import Modal from "../components/Modal.jsx";
 import Field from "../components/Field.jsx";
 import { useToast } from "../components/Toast.jsx";
+import { useConfirm } from "../components/Confirm.jsx";
 import { jsPDF } from "jspdf";
 import "../styles/pages.css";
 
@@ -400,6 +401,7 @@ export default function WorkspacePage({ module }) {
   const config = configs[module];
   const { user, profile } = useAuth();
   const toast = useToast();
+  const confirm = useConfirm();
   const [rows, setRows] = useState([]);
   const [relations, setRelations] = useState({ clients: [], projects: [] });
   const [loading, setLoading] = useState(true);
@@ -571,10 +573,13 @@ export default function WorkspacePage({ module }) {
   }
 
   async function remove(row) {
-    if (
-      !window.confirm(`Delete this ${config.singular}? This cannot be undone.`)
-    )
-      return;
+    const ok = await confirm({
+      title: `Delete this ${config.singular}?`,
+      message: "This cannot be undone.",
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await deleteRow(config.table, row.id);
       await load();

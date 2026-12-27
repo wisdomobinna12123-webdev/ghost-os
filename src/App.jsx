@@ -11,6 +11,7 @@ import PublicPortfolio from "./pages/PublicPortfolio.jsx";
 import PublicRequest from "./pages/PublicRequest.jsx";
 import AppShell from "./components/AppShell.jsx";
 import { ToastProvider } from "./components/Toast.jsx";
+import { ConfirmProvider } from "./components/Confirm.jsx";
 
 function Protected({ children }) {
   const { user, loading, configured } = useAuth();
@@ -47,59 +48,61 @@ function PrivateLayout({ children }) {
 export default function App() {
   return (
     <ToastProvider>
-      <Routes>
-        <Route path="/" element={<Navigate to="/app" replace />} />
-        <Route path="/auth/callback" element={<AuthCallback />} />
-        <Route path="/login" element={<AuthPage mode="login" />} />
-        <Route path="/signup" element={<AuthPage mode="signup" />} />
-        <Route path="/u/:username" element={<PublicPortfolio />} />
-        <Route path="/u/:username/request" element={<PublicRequest />} />
-        <Route
-          path="/app"
-          element={
-            <PrivateLayout>
-              <Dashboard />
-            </PrivateLayout>
-          }
-        />
-        <Route
-          path="/app/settings"
-          element={
-            <PrivateLayout>
-              <Settings />
-            </PrivateLayout>
-          }
-        />
-        <Route
-          path="/app/plans"
-          element={
-            <PrivateLayout>
-              <PlansPage />
-            </PrivateLayout>
-          }
-        />
-        {[
-          "clients",
-          "projects",
-          "money",
-          "tasks",
-          "portfolio",
-          "goals",
-          "notes",
-          "birthdays",
-        ].map((module) => (
+      <ConfirmProvider>
+        <Routes>
+          <Route path="/" element={<Navigate to="/app" replace />} />
+          <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route path="/login" element={<AuthPage mode="login" />} />
+          <Route path="/signup" element={<AuthPage mode="signup" />} />
+          <Route path="/u/:username" element={<PublicPortfolio />} />
+          <Route path="/u/:username/request" element={<PublicRequest />} />
           <Route
-            key={module}
-            path={`/app/${module}`}
+            path="/app"
             element={
               <PrivateLayout>
-                <WorkspacePage module={module} />
+                <Dashboard />
               </PrivateLayout>
             }
           />
-        ))}
-        <Route path="*" element={<Navigate to="/app" replace />} />
-      </Routes>
+          <Route
+            path="/app/settings"
+            element={
+              <PrivateLayout>
+                <Settings />
+              </PrivateLayout>
+            }
+          />
+          <Route
+            path="/app/plans"
+            element={
+              <PrivateLayout>
+                <PlansPage />
+              </PrivateLayout>
+            }
+          />
+          {[
+            "clients",
+            "projects",
+            "money",
+            "tasks",
+            "portfolio",
+            "goals",
+            "notes",
+            "birthdays",
+          ].map((module) => (
+            <Route
+              key={module}
+              path={`/app/${module}`}
+              element={
+                <PrivateLayout>
+                  <WorkspacePage module={module} />
+                </PrivateLayout>
+              }
+            />
+          ))}
+          <Route path="*" element={<Navigate to="/app" replace />} />
+        </Routes>
+      </ConfirmProvider>
     </ToastProvider>
   );
 }
