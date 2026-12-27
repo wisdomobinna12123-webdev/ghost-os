@@ -23,6 +23,7 @@ import {
 } from "../lib/format.js";
 import Modal from "../components/Modal.jsx";
 import Field from "../components/Field.jsx";
+import { useToast } from "../components/Toast.jsx";
 import { jsPDF } from "jspdf";
 import "../styles/pages.css";
 
@@ -398,11 +399,11 @@ const emptyForm = (fields) =>
 export default function WorkspacePage({ module }) {
   const config = configs[module];
   const { user, profile } = useAuth();
+  const toast = useToast();
   const [rows, setRows] = useState([]);
   const [relations, setRelations] = useState({ clients: [], projects: [] });
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All");
   const [modal, setModal] = useState(false);
@@ -419,7 +420,6 @@ export default function WorkspacePage({ module }) {
 
   const load = useCallback(async () => {
     setLoading(true);
-    setError("");
     try {
       setRows(
         await listRows(config.table, {
@@ -434,11 +434,11 @@ export default function WorkspacePage({ module }) {
         setRelations({ clients, projects });
       }
     } catch (e) {
-      setError(e.message);
+      toast.error(e.message);
     } finally {
       setLoading(false);
     }
-  }, [config.table, module]);
+  }, [config.table, module]); // eslint-disable-line
   useEffect(() => {
     load();
   }, [load, user?.id]);
@@ -493,11 +493,10 @@ export default function WorkspacePage({ module }) {
   async function uploadPortfolioImage(file) {
     if (!file) return;
     if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
-      setError("Choose a PNG, JPG or WEBP image under 5MB.");
+      toast.error("Choose a PNG, JPG or WEBP image under 5MB.");
       return;
     }
     setImageBusy(true);
-    setError("");
     try {
       const ext = file.name.split(".").pop().toLowerCase();
       const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
@@ -506,8 +505,9 @@ export default function WorkspacePage({ module }) {
         .upload(path, file, { upsert: false, contentType: file.type });
       if (up) throw up;
       update("image_path", path);
+      toast.success("Screenshot uploaded.");
     } catch (e) {
-      setError(e.message);
+      toast.error(e.message);
     } finally {
       setImageBusy(false);
     }
@@ -516,7 +516,6 @@ export default function WorkspacePage({ module }) {
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
-    setError("");
     try {
       const payload = { user_id: user.id };
       config.fields.forEach((f) => {
@@ -549,22 +548,23 @@ export default function WorkspacePage({ module }) {
           .eq("project_id", saved.id)
           .maybeSingle();
         if (!existing)
-          await supabase
-            .from("portfolio_entries")
-            .insert({
-              user_id: user.id,
-              project_id: saved.id,
-              title: saved.title,
-              live_url: saved.live_url || null,
-              github_url: saved.github_url || null,
-              published: false,
-              description: "Add a project description and publish when ready.",
-            });
+          await supabase.from("portfolio_entries").insert({
+            user_id: user.id,
+            project_id: saved.id,
+            title: saved.title,
+            live_url: saved.live_url || null,
+            github_url: saved.github_url || null,
+            published: false,
+            description: "Add a project description and publish when ready.",
+          });
       }
       setModal(false);
       await load();
+      toast.success(
+        `${config.singular[0].toUpperCase() + config.singular.slice(1)} ${editing ? "updated" : "added"}.`,
+      );
     } catch (e) {
-      setError(e.message);
+      toast.error(e.message);
     } finally {
       setBusy(false);
     }
@@ -578,8 +578,9 @@ export default function WorkspacePage({ module }) {
     try {
       await deleteRow(config.table, row.id);
       await load();
+      toast.success("Deleted.");
     } catch (e) {
-      setError(e.message);
+      toast.error(e.message);
     }
   }
 
@@ -606,7 +607,7 @@ export default function WorkspacePage({ module }) {
       `Happy birthday ${row.name}! Wishing you a wonderful year ahead, filled with good health, success and happiness. Best wishes from ${profile?.full_name || "your contact"}.`,
     );
     if (url) window.open(url, "_blank", "noopener,noreferrer");
-    else setError("Add a phone number with country code to use WhatsApp.");
+    else toast.error("Add a phone number with country code to use WhatsApp.");
   }
 
   function invoice(row) {
@@ -638,6 +639,7 @@ export default function WorkspacePage({ module }) {
     doc.save(
       `ghost-os-invoice-${row.title?.replace(/[^a-z0-9]+/gi, "-").toLowerCase() || "project"}.pdf`,
     );
+    toast.success("Invoice downloaded.");
   }
 
   const filterOptions =
@@ -661,7 +663,6 @@ export default function WorkspacePage({ module }) {
           <Plus size={17} /> Add {config.singular}
         </button>
       </div>
-      {error && <div className="notice notice-error">{error}</div>}
       <section className="panel data-panel">
         <div className="data-toolbar">
           <label className="table-search">

@@ -15,6 +15,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { listRows } from "../lib/data.js";
 import { greeting, money, todayISO, dateLabel } from "../lib/format.js";
 import { celebrationToday } from "../lib/celebrations.js";
+import { useToast } from "../components/Toast.jsx";
 import "../styles/pages.css";
 
 function Stat({
@@ -48,6 +49,7 @@ function Stat({
 
 export default function Dashboard() {
   const { user, profile } = useAuth();
+  const toast = useToast();
   const [data, setData] = useState({
     clients: [],
     projects: [],
@@ -58,7 +60,6 @@ export default function Dashboard() {
     birthdays: [],
   });
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -84,12 +85,12 @@ export default function Dashboard() {
         if (active)
           setData(Object.fromEntries(tables.map((k, i) => [k, rows[i]])));
       })
-      .catch((err) => setError(err.message))
+      .catch((err) => active && toast.error(err.message))
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
-  }, [user?.id]);
+  }, [user?.id]); // eslint-disable-line
 
   const currency = profile?.currency || "NGN";
   const month = new Date().toISOString().slice(0, 7);
@@ -296,7 +297,6 @@ export default function Dashboard() {
           <Plus size={17} /> Quick add
         </Link>
       </div>
-      {error && <div className="notice notice-error">{error}</div>}
       <div className={`celebration-banner ${celebration.tip ? "is-tip" : ""}`}>
         <span className="celebration-icon">
           {birthdaysToday.length ? "🎂" : celebration.icon}

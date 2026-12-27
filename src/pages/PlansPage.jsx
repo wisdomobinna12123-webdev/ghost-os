@@ -10,6 +10,7 @@ import {
 import { useAuth } from "../context/AuthContext.jsx";
 import { supabase } from "../supabaseClient.js";
 import Modal from "../components/Modal.jsx";
+import { useToast } from "../components/Toast.jsx";
 import "../styles/pages.css";
 
 const emptyPlan = {
@@ -29,12 +30,12 @@ const emptyGoal = {
 
 export default function PlansPage() {
   const { user } = useAuth();
+  const toast = useToast();
   const [plans, setPlans] = useState([]);
   const [goals, setGoals] = useState([]);
   const [selected, setSelected] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
   const [planModal, setPlanModal] = useState(false);
   const [goalModal, setGoalModal] = useState(false);
   const [editingPlan, setEditingPlan] = useState(null);
@@ -54,11 +55,11 @@ export default function PlansPage() {
         .select("*")
         .order("created_at", { ascending: true }),
     ]);
-    if (p.error) setError(p.error.message);
+    if (p.error) toast.error(p.error.message);
     else setPlans(p.data || []);
     if (!g.error) setGoals(g.data || []);
     setLoading(false);
-  }, []);
+  }, []); // eslint-disable-line
 
   useEffect(() => {
     load();
@@ -84,26 +85,24 @@ export default function PlansPage() {
   async function savePlan(e) {
     e.preventDefault();
     setBusy(true);
-    setError("");
     const payload = {
       ...planForm,
       target_date: planForm.target_date || null,
       user_id: user.id,
     };
-    const q = editingPlan
-      ? supabase.from("plans").update(payload).eq("id", editingPlan.id)
-      : supabase.from("plans").insert(payload);
-    const { error } = await q;
+    const { error } = editingPlan
+      ? await supabase.from("plans").update(payload).eq("id", editingPlan.id)
+      : await supabase.from("plans").insert(payload);
     setBusy(false);
-    if (error) return setError(error.message);
+    if (error) return toast.error(error.message);
     setPlanModal(false);
+    toast.success(editingPlan ? "Plan updated." : "Plan created.");
     load();
   }
 
   async function saveGoal(e) {
     e.preventDefault();
     setBusy(true);
-    setError("");
     const payload = {
       ...goalForm,
       target_value: Number(goalForm.target_value || 0),
@@ -112,21 +111,22 @@ export default function PlansPage() {
       plan_id: selected.id,
       user_id: user.id,
     };
-    const q = editingGoal
-      ? supabase.from("goals").update(payload).eq("id", editingGoal.id)
-      : supabase.from("goals").insert(payload);
-    const { error } = await q;
+    const { error } = editingGoal
+      ? await supabase.from("goals").update(payload).eq("id", editingGoal.id)
+      : await supabase.from("goals").insert(payload);
     setBusy(false);
-    if (error) return setError(error.message);
+    if (error) return toast.error(error.message);
     setGoalModal(false);
+    toast.success(editingGoal ? "Milestone updated." : "Milestone added.");
     load();
   }
 
   async function remove(table, id, label) {
     if (!window.confirm(`Delete this ${label}? This cannot be undone.`)) return;
     const { error } = await supabase.from(table).delete().eq("id", id);
-    if (error) return setError(error.message);
+    if (error) return toast.error(error.message);
     if (table === "plans") setSelected(null);
+    toast.success(`${label[0].toUpperCase() + label.slice(1)} deleted.`);
     load();
   }
 
@@ -174,7 +174,6 @@ export default function PlansPage() {
             <Plus size={17} /> Add milestone
           </button>
         </div>
-        {error && <div className="notice notice-error">{error}</div>}
         <section className="panel data-panel" style={{ padding: 20 }}>
           {list.length === 0 ? (
             <p>No milestones yet. Add your first one.</p>
@@ -338,7 +337,6 @@ export default function PlansPage() {
           <Plus size={17} /> Add plan
         </button>
       </div>
-      {error && <div className="notice notice-error">{error}</div>}
       {loading ? (
         <div className="table-loading">
           <LoaderCircle className="spin" /> Loading plans...
