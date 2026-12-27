@@ -1,0 +1,22 @@
+# GHOST-OS
+
+> GHOST-OS is a private operating system for developers and freelancers.
+
+GHOST-OS helps developers and freelancers manage clients, projects, tasks, money, goals, birthdays and a public portfolio in one focused workspace.
+
+## Features
+- Client management
+- Project tracking with status and deadlines
+- Task management with overdue alerts
+- Money tracking: income, expenses and balance
+- Goal tracking with progress
+- Public portfolio page
+
+## Developer
+- Wisdom Obinna (Ghost Dev 101+)
+
+## Portfolio
+https://devnol-portfolio.vercel.app
+
+## Website
+https://ghostdev-os.vercel.app/

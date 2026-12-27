@@ -1,52 +1,57 @@
 :root {
   font-family: Inter, system-ui, sans-serif;
   color-scheme: dark;
-  --bg: #0A0A0F;
-  --sidebar: #121218;
-  --surface: #121218;
-  --surface-2: #191920;
-  --surface-3: #202029;
-  --gold: #D4AF37;
+  --bg: #050914;
+  --sidebar: #070D1A;
+  --surface: #0B1220;
+  --surface-2: #101A2E;
+  --surface-3: #16233D;
+  --gold: #2563EB; /* legacy alias - now blue luxury */
+  --accent: #2563EB;
+  --accent-2: #38BDF8;
   --green: #00FF88;
   --red: #FF4D5A;
-  --blue: #579BFF;
+  --blue: #38BDF8;
   --text: #FFFFFF;
-  --muted: #A1A1AA;
-  --line: #30303A;
+  --muted: #94A3B8;
+  --line: rgba(59, 130, 246, 0.18);
   --radius: 16px;
-  --shadow: 0 16px 48px rgba(0,0,0,.24);
+  --shadow: 0 16px 48px rgba(2, 6, 23, .55);
 
   /* ALIASES - so old components that use --card / --border still work */
-  --bg-2: #121218;
-  --card: #121218;
-  --card-2: #191920;
-  --border: #30303A;
-  --primary: #D4AF37;
-  --primary-2: #E8C84A;
+  --bg-2: #070D1A;
+  --card: #0B1220;
+  --card-2: #101A2E;
+  --border: rgba(59, 130, 246, 0.18);
+  --primary: #2563EB;
+  --primary-2: #38BDF8;
   --danger: #FF4D5A;
   --success: #00FF88;
-  --text-2: #A1A1AA;
+  --text-2: #94A3B8;
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #F5F4F0;
+  --bg: #EEF4FF;
   --sidebar: #FFFFFF;
   --surface: #FFFFFF;
-  --surface-2: #F0EFEA;
-  --surface-3: #E8E6DF;
-  --text: #17171B;
-  --muted: #686873;
-  --line: #DEDDD6;
-  --shadow: 0 14px 36px rgba(24,24,30,.08);
+  --surface-2: #EAF1FE;
+  --surface-3: #DCE9FD;
+  --gold: #1D4ED8; /* legacy alias - now blue luxury */
+  --accent: #1D4ED8;
+  --accent-2: #0284C7;
+  --text: #0B1220;
+  --muted: #5B6B82;
+  --line: #D6E4F8;
+  --shadow: 0 14px 36px rgba(37, 99, 235, .12);
 
   /* ALIASES for light theme too */
   --bg-2: #FFFFFF;
   --card: #FFFFFF;
-  --card-2: #F0EFEA;
-  --border: #DEDDD6;
-  --primary: #B8962A;
-  --primary-2: #D4AF37;
+  --card-2: #EAF1FE;
+  --border: #D6E4F8;
+  --primary: #1D4ED8;
+  --primary-2: #2563EB;
   --danger: #FF4D5A;
   --success: #00AA6B;
-  --text-2: #686873;
+  --text-2: #5B6B82;
 }

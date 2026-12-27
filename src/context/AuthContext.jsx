@@ -23,19 +23,72 @@ export function AuthProvider({ children }) {
       setProfile(null);
       return null;
     }
-
     const { data, error } = await supabase
       .from("profiles")
       .select("*")
       .eq("id", userId)
       .maybeSingle();
-
-    if (error) {
-      console.error("Profile load:", error.message);
-    }
-
+    if (error) console.error("Profile load:", error.message);
     setProfile(data || null);
     return data || null;
+  };
+
+  const updateProfile = async (updates) => {
+    if (!supabase || !session?.user) {
+      throw new Error("You must be signed in to update your profile.");
+    }
+
+    const cleanUpdates = {
+      ...updates,
+      updated_at: new Date().toISOString(),
+    };
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .update(cleanUpdates)
+      .eq("id", session.user.id)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    setProfile(data);
+    return data;
+  };
+
+  const uploadAvatar = async (file) => {
+    if (!supabase || !session?.user) {
+      throw new Error("You must be signed in to upload a picture.");
+    }
+    if (!file) throw new Error("Please choose an image first.");
+    if (!file.type.startsWith("image/")) {
+      throw new Error("Please choose an image file.");
+    }
+    if (file.size > 3 * 1024 * 1024) {
+      throw new Error("Image is too large. Please use an image under 3MB.");
+    }
+
+    const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+    const filePath = `${session.user.id}/avatar-${Date.now()}.${extension}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("avatars")
+      .upload(filePath, file, {
+        cacheControl: "3600",
+        upsert: true,
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { data } = supabase.storage
+      .from("avatars")
+      .getPublicUrl(filePath);
+
+    const avatarUrl = data.publicUrl;
+
+    await updateProfile({ avatar_url: avatarUrl });
+
+    return avatarUrl;
   };
 
   useEffect(() => {
@@ -43,24 +96,15 @@ export function AuthProvider({ children }) {
       setLoading(false);
       return undefined;
     }
-
     let mounted = true;
-
-    // Subscribe before restoring the initial session.
     const { data: listener } =
       supabase.auth.onAuthStateChange((event, nextSession) => {
         if (!mounted) return;
-
         setSession(nextSession);
         setLoading(false);
-
         if (nextSession?.user) {
-          // Keep database queries outside the auth callback.
           Promise.resolve().then(() => {
-            if (mounted) {
-              return loadProfile(nextSession.user.id);
-            }
-
+            if (mounted) return loadProfile(nextSession.user.id);
             return null;
           });
         } else {
@@ -68,36 +112,22 @@ export function AuthProvider({ children }) {
         }
       });
 
-    // Restore an existing session.
-    supabase.auth
-      .getSession()
+    supabase.auth.getSession()
       .then(async ({ data, error }) => {
         if (!mounted) return;
-
-        if (error) {
-          console.error("Session restore:", error.message);
-        }
-
+        if (error) console.error("Session restore:", error.message);
         const currentSession = data?.session || null;
-
         setSession(currentSession);
-
         if (currentSession?.user) {
           await loadProfile(currentSession.user.id);
         } else {
           setProfile(null);
         }
-
-        if (mounted) {
-          setLoading(false);
-        }
+        if (mounted) setLoading(false);
       })
       .catch((error) => {
         console.error("Session initialization:", error);
-
-        if (mounted) {
-          setLoading(false);
-        }
+        if (mounted) setLoading(false);
       });
 
     return () => {
@@ -116,14 +146,13 @@ export function AuthProvider({ children }) {
       session,
       user: session?.user || null,
       profile,
+      setProfile,
       loading,
       configured: isSupabaseConfigured,
-
-      refreshProfile: () =>
-        loadProfile(session?.user?.id),
-
-      signOut: () =>
-        supabase?.auth.signOut()
+      refreshProfile: () => loadProfile(session?.user?.id),
+      updateProfile,
+      uploadAvatar,
+      signOut: () => supabase?.auth.signOut()
     }),
     [session, profile, loading]
   );
@@ -137,12 +166,6 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
   const value = useContext(AuthContext);
-
-  if (!value) {
-    throw new Error(
-      "useAuth must be used inside AuthProvider"
-    );
-  }
-
+  if (!value) throw new Error("useAuth must be used inside AuthProvider");
   return value;
 }

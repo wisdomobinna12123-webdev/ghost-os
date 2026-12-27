@@ -7,6 +7,7 @@ import AuthPage from "./pages/AuthPage.jsx";
 import AuthCallback from "./pages/AuthCallback.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import WorkspacePage from "./pages/WorkspacePage.jsx";
+import PlansPage from "./pages/PlansPage.jsx";
 import Settings from "./pages/Settings.jsx";
 import PublicPortfolio from "./pages/PublicPortfolio.jsx";
 import PublicRequest from "./pages/PublicRequest.jsx";
@@ -30,12 +31,9 @@ function Protected({ children }) {
       <div className="setup-screen">
         <div className="setup-card">
           <span className="brand-mark">G</span>
-
           <h1>Connect your Supabase project</h1>
-
           <p>
-            Add VITE_SUPABASE_URL and
-            VITE_SUPABASE_ANON_KEY to your .env
+            Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your .env
             file, then restart the development server.
           </p>
         </div>
@@ -43,9 +41,7 @@ function Protected({ children }) {
     );
   }
 
-  return user
-    ? children
-    : <Navigate to="/login" replace />;
+  return user ? children : <Navigate to="/login" replace />;
 }
 
 function PrivateLayout({ children }) {
@@ -59,36 +55,12 @@ function PrivateLayout({ children }) {
 export default function App() {
   return (
     <Routes>
-      <Route
-        path="/"
-        element={<Navigate to="/app" replace />}
-      />
-
-      {/* OAuth callback route */}
-      <Route
-        path="/auth/callback"
-        element={<AuthCallback />}
-      />
-
-      <Route
-        path="/login"
-        element={<AuthPage mode="login" />}
-      />
-
-      <Route
-        path="/signup"
-        element={<AuthPage mode="signup" />}
-      />
-
-      <Route
-        path="/u/:username"
-        element={<PublicPortfolio />}
-      />
-
-      <Route
-        path="/u/:username/request"
-        element={<PublicRequest />}
-      />
+      <Route path="/" element={<Navigate to="/app" replace />} />
+      <Route path="/auth/callback" element={<AuthCallback />} />
+      <Route path="/login" element={<AuthPage mode="login" />} />
+      <Route path="/signup" element={<AuthPage mode="signup" />} />
+      <Route path="/u/:username" element={<PublicPortfolio />} />
+      <Route path="/u/:username/request" element={<PublicRequest />} />
 
       <Route
         path="/app"
@@ -98,12 +70,19 @@ export default function App() {
           </PrivateLayout>
         }
       />
-
       <Route
         path="/app/settings"
         element={
           <PrivateLayout>
             <Settings />
+          </PrivateLayout>
+        }
+      />
+      <Route
+        path="/app/plans"
+        element={
+          <PrivateLayout>
+            <PlansPage />
           </PrivateLayout>
         }
       />
@@ -116,7 +95,7 @@ export default function App() {
         "portfolio",
         "goals",
         "notes",
-        "birthdays"
+        "birthdays",
       ].map((module) => (
         <Route
           key={module}
@@ -129,10 +108,7 @@ export default function App() {
         />
       ))}
 
-      <Route
-        path="*"
-        element={<Navigate to="/app" replace />}
-      />
+      <Route path="*" element={<Navigate to="/app" replace />} />
     </Routes>
   );
 }
