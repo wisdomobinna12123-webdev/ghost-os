@@ -12,6 +12,7 @@ import PublicRequest from "./pages/PublicRequest.jsx";
 import AppShell from "./components/AppShell.jsx";
 import { ToastProvider } from "./components/Toast.jsx";
 import { ConfirmProvider } from "./components/Confirm.jsx";
+import BirthdaySurprise from "./components/BirthdaySurprise.jsx";
 
 function Protected({ children }) {
   const { user, loading, configured } = useAuth();
@@ -41,6 +42,7 @@ function PrivateLayout({ children }) {
   return (
     <Protected>
       <AppShell>{children}</AppShell>
+      <BirthdaySurprise />
     </Protected>
   );
 }

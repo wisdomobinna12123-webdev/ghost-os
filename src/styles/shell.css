@@ -603,3 +603,141 @@ button.mobile-nav-item {
     opacity: 0.45;
     cursor: not-allowed;
 }
+
+.birthday-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.62);
+    backdrop-filter: blur(6px);
+}
+.birthday-card {
+    position: relative;
+    z-index: 2;
+    width: min(420px, 100%);
+    text-align: center;
+    padding: 34px 28px;
+    border-radius: 24px;
+    background: var(--panel, #14161c);
+    border: 1px solid var(--border, #262a35);
+    animation: birthday-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.birthday-card h2 {
+    margin: 16px 0 10px;
+    font-size: 1.65rem;
+}
+.birthday-card p {
+    opacity: 0.78;
+    line-height: 1.6;
+    margin: 0 0 22px;
+}
+.birthday-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(255, 190, 60, 0.14);
+    color: #ffbe3c;
+}
+@keyframes birthday-pop {
+    from {
+        transform: scale(0.82) translateY(16px);
+        opacity: 0;
+    }
+}
+.birthday-confetti {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+.birthday-confetti span {
+    position: absolute;
+    top: -4%;
+    left: calc(var(--i) * 2.5%);
+    width: 8px;
+    height: 14px;
+    border-radius: 2px;
+    background: hsl(calc(var(--i) * 47), 90%, 62%);
+    animation: birthday-fall calc(2.6s + var(--i) * 0.05s) ease-in forwards;
+    animation-delay: calc(var(--i) * 0.04s);
+}
+@keyframes birthday-fall {
+    to {
+        transform: translateY(112vh) rotate(720deg);
+        opacity: 0.9;
+    }
+}
+
+@property --birthday-angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+}
+.birthday-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    margin: 6px auto 0;
+    min-width: 230px;
+    padding: 18px 48px;
+    border: 1.5px solid transparent;
+    border-radius: 18px;
+    background:
+        linear-gradient(var(--surface), var(--surface)) padding-box,
+        conic-gradient(
+                from var(--birthday-angle),
+                transparent 0%,
+                #ffd166 14%,
+                transparent 30%,
+                transparent 52%,
+                #ff9f43 66%,
+                transparent 82%
+            )
+            border-box;
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    overflow: hidden;
+    isolation: isolate;
+    animation:
+        birthday-border 2.6s linear infinite,
+        birthday-pulse 1.8s ease-in-out infinite;
+    transition: transform 0.2s ease;
+}
+.birthday-button svg {
+    width: 21px;
+    height: 21px;
+    animation: birthday-wiggle 1.8s ease-in-out infinite;
+}
+.birthday-button:hover {
+    animation-play-state: paused;
+    transform: translateY(-3px) scale(1.06);
+}
+.birthday-button:active {
+    transform: scale(0.95);
+}
+@keyframes birthday-pulse {
+    0%,
+    100% {
+        transform: scale(1);
+        box-shadow:
+            0 10px 30px rgba(255, 190, 60, 0.22),
+            0 0 0 0 rgba(255, 190, 60, 0.45);
+    }
+    50% {
+        transform: scale(1.045);
+        box-shadow:
+            0 16px 44px rgba(255, 190, 60, 0.42),
+            0 0 0 16px rgba(255, 190, 60, 0);
+    }
+}

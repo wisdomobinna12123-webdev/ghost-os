@@ -24,6 +24,7 @@ export default function Settings() {
       full_name: profile.full_name || "", username: profile.username || "",
       title: profile.title || "", whatsapp: profile.whatsapp || "",
       email: profile.email || user?.email || "", location: profile.location || "",
+      birthday: profile.birthday || "",
       github: profile.github || "", linkedin: profile.linkedin || "",
       skills: profile.skills || "", availability: profile.availability || "available",
       bio: profile.bio || "", currency: profile.currency || "NGN",
@@ -59,6 +60,7 @@ export default function Settings() {
     try {
       const data = await updateProfile({
         ...form,
+        birthday: form.birthday || null,
         username: form.username?.trim().toLowerCase().replace(/\s+/g, "-"),
         whatsapp: form.whatsapp?.replace(/\D/g, "").replace(/^0/, "234"),
       });
@@ -158,6 +160,10 @@ export default function Settings() {
                 <input name={key} value={form[key] || ""} onChange={change} />
               </label>
             ))}
+            <label className="form-field"><span>Your birthday</span>
+              <input type="date" name="birthday" value={form.birthday || ""} onChange={change} />
+              <small>Private. GHOST-OS will remember it for you.</small>
+            </label>
             <label className="form-field field-full"><span>Skills</span>
               <input name="skills" value={form.skills || ""} onChange={change} placeholder="React, Supabase, UI Design" />
             </label>
